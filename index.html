@@ -67,6 +67,7 @@ nav p,.merek,.dompet{display:none}
   .inisial{display:grid;place-items:center;flex:none;width:40px;height:40px;background:var(--lilac);border:2px solid var(--ink);border-radius:8px;font:400 1rem var(--judul)}
   .dompet .lencana{display:block;width:max-content;margin-top:2px}
   .dompet>b{display:block;font:700 1rem/1.4 var(--mono);overflow-wrap:anywhere}
+  .dompet .profil{cursor:pointer}
   .dua{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;align-items:start}
   .sempit{max-width:560px}
 }
@@ -153,6 +154,10 @@ button.grafik:disabled{opacity:1;cursor:default}
 .lajur.dua-batang b{grid-row:span 2}
 button.grafik.lajur{display:grid}button.grafik.lajur span{display:block}button.grafik.lajur .lencana{display:inline-block}
 .peringatan{background:var(--canary)}
+.pratinjau{display:flex;align-items:center;gap:12px;margin:12px 0}.pratinjau .inisial{display:grid;place-items:center;width:56px;height:56px;border:2px solid var(--ink);border-radius:10px;box-shadow:var(--s);font:400 1.4rem var(--judul)}
+.warna{display:flex;flex-wrap:wrap;gap:10px;border:0;padding:0;margin:4px 0 12px}.warna label{margin:0}.warna legend{width:100%;padding:0;margin-bottom:6px}
+.warna input{appearance:none;width:44px;height:44px;margin:0;border:2px solid var(--ink);border-radius:9999px;background:var(--w);cursor:pointer}
+.warna input:checked{box-shadow:var(--s);outline:3px solid var(--ink);outline-offset:2px}
 .subtab{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.subtab button,.cepat button{width:auto;margin:0;padding:6px 14px;font-size:.88rem;min-height:40px;border-radius:9999px}
 .subtab button[aria-pressed=true],.cepat button[aria-pressed=true]{background:var(--pink)}
 .cepat{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
@@ -211,7 +216,7 @@ button.buka-baris:hover,button.buka-baris:active{transform:none;box-shadow:none}
   <button data-tab="laporan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/></svg>Laporan</button>
   <p>Pengaturan</p>
   <button data-tab="atur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6"/></svg>Atur</button>
-  <div class="dompet"><div class="profil"><span class="inisial">S</span><div><b>Salman</b><span class="lencana waspada">PRIBADI</span></div></div><small class="label">Total saldo</small><b id="dompetSaldo"></b></div>
+  <div class="dompet"><div class="profil" id="kartuProfil" role="button" tabindex="0" aria-label="Ubah profil"><span class="inisial" id="avInisial">S</span><div><b id="profNama">Salman</b><span class="lencana waspada" id="profLabel">PRIBADI</span></div></div><small class="label">Total saldo</small><b id="dompetSaldo"></b></div>
 </nav>
 <div>
 <div class="takcetak alat" id="pilihBulan"><label for="bulan">Bulan</label><input id="bulan" type="month" required></div>
@@ -291,7 +296,15 @@ button.buka-baris:hover,button.buka-baris:active{transform:none;box-shadow:none}
 
 <section id="atur" hidden>
   <div class="subtab" data-grup="atur" role="group" aria-label="Kelompok pengaturan">
-    <button type="button" data-panel="atur-akun">Akun</button><button type="button" data-panel="atur-anggaran">Kategori dan anggaran</button><button type="button" data-panel="atur-rutin">Tagihan dan target</button><button type="button" data-panel="atur-data">Data dan keamanan</button></div>
+    <button type="button" data-panel="atur-akun">Akun</button><button type="button" data-panel="atur-anggaran">Kategori dan anggaran</button><button type="button" data-panel="atur-rutin">Tagihan dan target</button><button type="button" data-panel="atur-data">Data dan keamanan</button><button type="button" data-panel="atur-profil">Profil</button></div>
+  <div class="panel" data-grup="atur" id="atur-profil"><form id="fProfil" class="kartu sempit"><h2>Profil</h2>
+    <div class="pratinjau" aria-hidden="true"><span class="inisial" id="pvAvatar">S</span><div><b id="pvNama">Salman</b><br><span class="lencana waspada" id="pvLabel">PRIBADI</span></div></div>
+    <label for="pNama">Nama</label><input id="pNama" required maxlength="30">
+    <label for="pLabel">Label (mis. PRIBADI, KELUARGA)</label><input id="pLabel" required maxlength="20">
+    <label for="pAvatar">Avatar: 1–2 huruf atau emoji (kosong = huruf awal nama)</label><input id="pAvatar" maxlength="4">
+    <fieldset class="warna" id="pWarna"><legend>Warna avatar</legend></fieldset>
+    <button>Simpan profil</button></form>
+  </div>
   <div class="panel" data-grup="atur" id="atur-akun"><form id="fAkun" class="kartu sempit"><h2 id="judulAkun">Tambah akun</h2>
     <label for="namaAkun">Nama (mis. Kas, nama bank, nama e-wallet)</label><input id="namaAkun" required>
     <label for="jenisAkun">Jenis</label>
@@ -490,7 +503,7 @@ async function tulis(janji, berhasil) {
 // shortcut: semua transaksi dibaca tiap aplikasi dibuka (kuota gratis 50.000 baca/hari); batasi per bulan + saldo tersimpan jika sudah ribuan
 function dengarkan() {
   const siap = new Set(), dariCache = {};
-  const inti = ['akun', 'transaksi', 'anggaran'], tambahan = ['tagihan', 'target', 'riwayat_anggaran', 'kategori'];
+  const inti = ['akun', 'transaksi', 'anggaran'], tambahan = ['tagihan', 'target', 'riwayat_anggaran', 'kategori', 'profil'];
   const lanjut = () => { if (inti.every(n => siap.has(n))) { gambar(); if (siap.has('riwayat_anggaran') && !dariCache.anggaran && !dariCache.riwayat_anggaran) catatAnggaran(); } };
   lepas = [...inti, ...tambahan].map(n => koleksi(n).onSnapshot(q => {
     const d = q.docs.map(x => ({ ...x.data(), id: x.id }));
@@ -501,6 +514,7 @@ function dengarkan() {
     if (n === 'target') target = d.sort((a, b) => a.nama.localeCompare(b.nama));
     if (n === 'riwayat_anggaran') riwayatAnggaran = d;
     if (n === 'kategori') kategoriReg = d;
+    if (n === 'profil') { profil = { ...profil, ...d.find(x => x.id === 'utama') }; tampilProfil(true); }
     dariCache[n] = q.metadata?.fromCache;
     siap.add(n); lanjut();
   }, e => {
@@ -796,6 +810,40 @@ function resetAkun() {
   idAkun = null; $('fAkun').reset(); $('judulAkun').textContent = 'Tambah akun'; $('batalAkun').hidden = true;
 }
 $('batalAkun').onclick = resetAkun;
+
+// Profil: satu dokumen profil/utama. Avatar kosong = huruf awal nama.
+const WARNA = { lilac: 'Ungu', pink: 'Merah muda', mint: 'Hijau', canary: 'Kuning', coral: 'Oranye' };
+let profil = { nama: 'Salman', label: 'PRIBADI', avatar: '', warna: 'lilac' };
+$('pWarna').insertAdjacentHTML('beforeend', Object.entries(WARNA).map(([k, t]) =>
+  `<label><input type="radio" name="pWarna" value="${k}" style="--w:var(--${k})" aria-label="${t}"></label>`).join(''));
+const hurufAvatar = p => (p.avatar || [...p.nama.trim()][0] || '?').toUpperCase();
+function pasang(av, nm, lb, p) {
+  $(av).textContent = hurufAvatar(p); $(av).style.background = `var(--${WARNA[p.warna] ? p.warna : 'lilac'})`;
+  $(nm).textContent = p.nama; $(lb).textContent = p.label.toUpperCase();
+}
+const isianProfil = () => ({ nama: $('pNama').value.trim(), label: $('pLabel').value.trim(), avatar: $('pAvatar').value.trim(),
+  warna: document.querySelector('[name=pWarna]:checked')?.value || 'lilac' });
+function tampilProfil(isiForm) {
+  pasang('avInisial', 'profNama', 'profLabel', profil);
+  // Jangan menimpa isian yang sedang diketik
+  if (isiForm && !$('fProfil').contains(document.activeElement)) {
+    $('pNama').value = profil.nama; $('pLabel').value = profil.label; $('pAvatar').value = profil.avatar;
+    for (const r of document.querySelectorAll('[name=pWarna]')) r.checked = r.value === profil.warna;
+  }
+  pratinjauProfil();
+}
+function pratinjauProfil() { const p = isianProfil(); pasang('pvAvatar', 'pvNama', 'pvLabel', { ...p, nama: p.nama || '?', label: p.label || '-' }); }
+$('fProfil').oninput = pratinjauProfil;
+saatKirim('fProfil', async () => {
+  const data = isianProfil();
+  if (!data.nama || !data.label) return alert('Isi nama dan label.');
+  if ([...data.avatar].length > 2) return alert('Avatar paling banyak 2 huruf atau 1 emoji.');
+  await tulis(() => koleksi('profil').doc('utama').set(data), 'Profil disimpan.');
+});
+const keProfil = () => { buka('atur'); pilihPanel('atur', 'atur-profil'); };
+$('kartuProfil').onclick = keProfil;
+$('kartuProfil').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); keProfil(); } };
+tampilProfil(true);
 
 saatKirim('fAnggaran', async () => {
   const batas = angka($('batas').value), kategori = rapikan($('katAnggaran').value, kategoriJenis('keluar'));
