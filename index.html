@@ -167,7 +167,6 @@ button.buka-baris{width:auto;min-height:0;margin:0;padding:0;background:none;bor
 button.buka-baris:hover,button.buka-baris:active{transform:none;box-shadow:none}
 @media screen and (max-width:699px){tbody tr{cursor:pointer}tbody tr:not(.terbuka) td.aksi{display:none}button.buka-baris{min-height:32px}}
 /* Layar masuk: warna ikut logo hijau-emas */
-body:has(#app[hidden]) .bungkus>h1,body:has(#app[hidden]) .sapa{display:none}
 #fPin,#fLogin{--brand:#14532d;--emasM:#f6e7b8;max-width:380px;margin:6vh auto 0;padding:28px 24px 22px;text-align:center;box-shadow:6px 6px 0 0 var(--brand)}
 #fLogin{text-align:left}#fLogin .kepala{text-align:center}
 #fPin button,#fLogin button{background:var(--brand);color:#fff}
@@ -204,8 +203,8 @@ body:has(#app[hidden]) .bungkus>h1,body:has(#app[hidden]) .sapa{display:none}
 </head>
 <body>
 <div class="bungkus">
-<h1>Arunika Neraca</h1>
-<p class="sapa" id="sapa"></p>
+<h1 id="judulApp" hidden>Arunika Neraca</h1>
+<p class="sapa" id="sapa" hidden></p>
 <p id="status" role="status"></p>
 
 <form id="fLogin" class="kartu" hidden>
@@ -1136,7 +1135,7 @@ function layarPin(mode, pesan = '') {
 }
 async function lepasPerangkat() { localStorage.removeItem(kunciPin()); await auth.signOut(); location.reload(); }
 function bukaAplikasi() {
-  $('fPin').hidden = true; $('app').hidden = false;
+  $('fPin').hidden = true; $('app').hidden = $('judulApp').hidden = $('sapa').hidden = false;
   dengarkan(); kosongkanTrx(); buka('ringkasan');
 }
 async function periksaPin() {
