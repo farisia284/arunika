@@ -166,10 +166,30 @@ button.grafik.lajur{display:grid}button.grafik.lajur span{display:block}button.g
 button.buka-baris{width:auto;min-height:0;margin:0;padding:0;background:none;border:0;box-shadow:none;color:inherit;font-weight:700;text-align:left}
 button.buka-baris:hover,button.buka-baris:active{transform:none;box-shadow:none}
 @media screen and (max-width:699px){tbody tr{cursor:pointer}tbody tr:not(.terbuka) td.aksi{display:none}button.buka-baris{min-height:32px}}
-#fPin,#fLogin{max-width:380px;margin:6vh auto 0;padding:24px}
-.logo{display:block;margin:0 auto 12px;border:2px solid var(--ink);border-radius:50%}
-#pin{text-align:center;font:700 1.6rem var(--mono);letter-spacing:.5em;padding-left:.5em;min-height:56px}
-#pesanPin{min-height:1.5em;color:var(--merah);margin:6px 0 0;font-weight:700}
+/* Layar masuk: warna ikut logo hijau-emas */
+body:has(#app[hidden]) .bungkus>h1,body:has(#app[hidden]) .sapa{display:none}
+#fPin,#fLogin{--brand:#14532d;--emasM:#f6e7b8;max-width:380px;margin:6vh auto 0;padding:28px 24px 22px;text-align:center;box-shadow:6px 6px 0 0 var(--brand)}
+#fLogin{text-align:left}#fLogin .kepala{text-align:center}
+#fPin button,#fLogin button{background:var(--brand);color:#fff}
+#fPin button:focus-visible,#fLogin button:focus-visible,#fLogin input:focus-visible{outline-color:#d4a72c}
+.logo{display:block;margin:0 auto 10px;border:2px solid var(--ink);border-radius:50%}
+.kepala b{display:block;font:400 1.35rem/1.1 var(--judul);text-transform:uppercase}
+.kepala small{display:block;margin:4px 0 20px}
+#judulPin{font:700 1rem "Space Grotesk",sans-serif;text-transform:none}
+#pin{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0;border:0}
+.kotak{display:flex;justify-content:center;gap:10px;margin:12px 0 4px}
+.kotak span{width:40px;height:48px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:10px;background:#fff;font:700 1.2rem var(--mono);transition:background .15s,transform .15s}
+.kotak span.isi{background:var(--emasM);transform:translateY(-2px)}
+.kotak:not(.lihat) span.isi::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--ink)}
+.getar{animation:getar .35s}@keyframes getar{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+#pesanPin{min-height:1.5em;color:var(--merah);margin:4px 0 12px;font-weight:700;font-size:.88rem}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#fPin .keypad button{margin:0;min-height:56px;background:#fff;color:var(--ink);font:700 1.25rem var(--mono);box-shadow:3px 3px 0 0 #111}
+#fPin .keypad button:active{transform:translate(3px,3px);box-shadow:none}
+#fPin .keypad svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.sibuk .keypad{opacity:.5;pointer-events:none}
+#fPin button.sunyi,#fLogin button.sunyi{width:auto;margin:16px auto 0;min-height:44px;background:none;border:0;box-shadow:none;color:var(--brand);text-decoration:underline;text-underline-offset:3px;font-size:.88rem}
+.kaki{display:block;margin-top:12px}
 #status{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:92px;width:max-content;max-width:calc(100% - 32px);margin:0;padding:10px 16px;border:2px solid var(--ink);border-radius:8px;background:var(--canary);box-shadow:var(--s);font-weight:700;font-size:.9rem}
 #status:empty{padding:0;border:0;box-shadow:none}
 @media(min-width:900px){#status{bottom:24px}}
@@ -189,7 +209,7 @@ button.buka-baris:hover,button.buka-baris:active{transform:none;box-shadow:none}
 <p id="status" role="status"></p>
 
 <form id="fLogin" class="kartu" hidden>
-  <img class="logo" src="icon-192.png" alt="" width="72" height="72">
+  <div class="kepala"><img class="logo" src="icon-192.png" alt="" width="72" height="72"><b>Arunika Neraca</b><small>Catat rapi, belanja terkendali</small></div>
   <h2>Aktifkan perangkat ini</h2><small>Cukup sekali. Setelah ini, buka aplikasi dengan PIN.</small>
   <label for="email">Email</label><input id="email" type="email" required autocomplete="username">
   <label for="sandi">Kata sandi</label><input id="sandi" type="password" required autocomplete="current-password">
@@ -197,13 +217,22 @@ button.buka-baris:hover,button.buka-baris:active{transform:none;box-shadow:none}
 </form>
 
 <form id="fPin" class="kartu" hidden novalidate>
-  <img class="logo" src="icon-192.png" alt="" width="72" height="72">
+  <div class="kepala"><img class="logo" src="icon-192.png" alt="" width="72" height="72"><b>Arunika Neraca</b><small>Catat rapi, belanja terkendali</small></div>
   <h2 id="judulPin"></h2>
-  <label for="pin">PIN 6 angka</label>
-  <input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+  <label for="pin" class="label" style="text-align:center;margin:4px 0 0">PIN 6 angka</label>
+  <input id="pin" type="password" inputmode="none" maxlength="6" autocomplete="off">
+  <div class="kotak" id="kotakPin" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
   <p id="pesanPin" role="alert"></p>
-  <button>Lanjut</button>
-  <button type="button" class="sunyi" id="lupaPin">Lupa PIN, masuk dengan email</button>
+  <div class="keypad" id="keypad">
+    <button type="button">1</button><button type="button">2</button><button type="button">3</button>
+    <button type="button">4</button><button type="button">5</button><button type="button">6</button>
+    <button type="button">7</button><button type="button">8</button><button type="button">9</button>
+    <button type="button" data-a="lihat" aria-label="Lihat atau sembunyikan PIN" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button type="button">0</button>
+    <button type="button" data-a="hapus" aria-label="Hapus angka"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H8l-6 7 6 7h13zM17 9l-6 6M11 9l6 6"/></svg></button>
+  </div>
+  <button type="button" class="sunyi" id="lupaPin">Lupa PIN? Masuk dengan email</button>
+  <small class="kaki">Data terlindungi login akun dan PIN perangkat</small>
 </form>
 
 <main id="app" hidden>
@@ -1099,7 +1128,8 @@ async function acak(pin, garam) {
 }
 const pinLemah = p => /^(\d)\1{5}$/.test(p) || '01234567890'.includes(p) || '09876543210'.includes(p);
 function layarPin(mode, pesan = '') {
-  modePin = mode; $('pin').value = ''; $('pesanPin').textContent = pesan;
+  modePin = mode; $('pin').value = ''; $('pesanPin').textContent = pesan; gambarPin();
+  if (pesan) { const k = $('kotakPin'); k.classList.remove('getar'); void k.offsetWidth; k.classList.add('getar'); }
   $('judulPin').textContent = { buka: 'Masukkan PIN', buat: 'Buat PIN baru', ulang: 'Ulangi PIN baru' }[mode];
   $('lupaPin').hidden = mode !== 'buka';
   $('fLogin').hidden = true; $('fPin').hidden = false; $('pin').focus();
@@ -1113,7 +1143,7 @@ async function periksaPin() {
   const p = $('pin').value;
   if (sibukPin) return;
   if (!/^\d{6}$/.test(p)) { $('pesanPin').textContent = 'PIN harus 6 angka.'; return; }
-  sibukPin = true;
+  sibukPin = true; $('fPin').classList.add('sibuk');
   try {
     if (modePin === 'buat') {
       if (pinLemah(p)) return layarPin('buat', 'PIN terlalu mudah ditebak. Pilih yang lain.');
@@ -1135,10 +1165,24 @@ async function periksaPin() {
     }
     if (c.gagal >= 5) { alert('PIN salah 5 kali. Masuk lagi dengan email dan kata sandi.'); return await lepasPerangkat(); }
     layarPin('buka', `PIN salah. Sisa ${5 - c.gagal} kali percobaan.`);
-  } catch (e) { pesanGalat(e); } finally { sibukPin = false; }
+  } catch (e) { pesanGalat(e); } finally { sibukPin = false; $('fPin').classList.remove('sibuk'); }
 }
 $('fPin').onsubmit = e => { e.preventDefault(); periksaPin(); };
-$('pin').oninput = () => { $('pin').value = $('pin').value.replace(/\D/g, ''); if ($('pin').value.length === 6) periksaPin(); };
+function gambarPin() {
+  const v = $('pin').value;
+  [...$('kotakPin').children].forEach((s, i) => { s.classList.toggle('isi', i < v.length); s.textContent = $('kotakPin').classList.contains('lihat') ? v[i] || '' : ''; });
+}
+$('pin').oninput = () => { $('pin').value = $('pin').value.replace(/\D/g, '').slice(0, 6); gambarPin(); if ($('pin').value.length === 6) periksaPin(); };
+$('keypad').onclick = e => {
+  const b = e.target.closest('button'); if (!b || sibukPin) return;
+  const p = $('pin');
+  if (b.dataset.a === 'hapus') p.value = p.value.slice(0, -1);
+  else if (b.dataset.a === 'lihat') b.setAttribute('aria-pressed', $('kotakPin').classList.toggle('lihat'));
+  else p.value += b.textContent;
+  p.oninput(); p.focus();
+};
+// Ketuk di mana saja pada kartu: fokus balik ke PIN agar keyboard fisik tetap jalan
+$('fPin').onclick = e => { if (!e.target.closest('button')) $('pin').focus(); };
 $('lupaPin').onclick = () => { if (confirm('Keluar dari perangkat ini dan masuk lagi dengan email?')) lepasPerangkat(); };
 $('kunci').onclick = () => location.reload();
 $('keluarAkun').onclick = () => { if (confirm('Keluar? Nanti perlu email dan kata sandi lagi.')) lepasPerangkat(); };
