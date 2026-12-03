@@ -1,7 +1,7 @@
 // Jaringan dulu supaya pembaruan langsung terlihat; cache hanya cadangan saat offline.
-const C = 'arunika-v1';
+const C = 'arunika-v2';
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'index.html', 'icon-192.png'])));
+  e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'index.html', 'icon-192.png', 'logo.svg'])));
   self.skipWaiting();
 });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
