@@ -189,6 +189,18 @@ button.buka-baris:hover,button.buka-baris:active{transform:none;box-shadow:none}
 .sibuk .keypad{opacity:.5;pointer-events:none}
 #fPin button.sunyi,#fLogin button.sunyi{width:auto;margin:16px auto 0;min-height:44px;background:none;border:0;box-shadow:none;color:var(--brand);text-decoration:underline;text-underline-offset:3px;font-size:.88rem}
 .kaki{display:block;margin-top:12px}
+/* Form Catat tampil sebagai lembar dari bawah, tombol + selalu ada */
+#catat:not([hidden]){position:fixed;inset:0;z-index:8;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:rgba(17,17,17,.55);overflow:auto}
+#catat #fTrx{width:100%;max-width:480px;margin:0;max-height:94dvh;overflow:auto}
+@media(min-width:700px){#catat:not([hidden]){align-items:center}}
+.kepalaTrx{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.kepalaTrx button{width:44px;height:44px;padding:0;display:grid;place-items:center}
+.kepalaTrx svg,#fab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 0}
+.seg button{margin:0;padding:6px 4px;min-height:44px;font-size:.82rem;background:#fff;box-shadow:none}
+.seg button[aria-pressed=true]{background:var(--canary);box-shadow:2px 2px 0 0 #111}
+#fab{position:fixed;z-index:6;right:16px;bottom:84px;width:56px;height:56px;min-height:0;margin:0;padding:0;display:grid;place-items:center;border-radius:16px}
+@media(min-width:900px){#fab{bottom:24px;right:24px}}
 #status{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:92px;width:max-content;max-width:calc(100% - 32px);margin:0;padding:10px 16px;border:2px solid var(--ink);border-radius:8px;background:var(--canary);box-shadow:var(--s);font-weight:700;font-size:.9rem}
 #status:empty{padding:0;border:0;box-shadow:none}
 @media(min-width:900px){#status{bottom:24px}}
@@ -235,6 +247,7 @@ button.buka-baris:hover,button.buka-baris:active{transform:none;box-shadow:none}
 </form>
 
 <main id="app" hidden>
+<button type="button" id="fab" aria-label="Catat transaksi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <nav aria-label="Menu utama">
   <div class="merek"><img src="icon-192.png" alt="" width="44" height="44"><div><b>Arunika</b><small>Neraca</small></div></div>
   <p>Keuangan</p>
@@ -297,9 +310,10 @@ button.buka-baris:hover,button.buka-baris:active{transform:none;box-shadow:none}
 
 <section id="catat" hidden>
   <form id="fTrx" class="kartu sempit">
-    <h2 id="judulTrx">Catat transaksi</h2>
-    <label for="jenis">Jenis</label>
-    <select id="jenis"><option value="keluar">Pengeluaran</option><option value="masuk">Pendapatan</option><option value="pindah">Pindah dana (tarik tunai, setor, top up)</option></select>
+    <div class="kepalaTrx"><h2 id="judulTrx">Catat transaksi</h2><button type="button" id="tutupTrx" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="seg" id="segJenis" role="group" aria-label="Jenis transaksi"><button type="button" data-j="keluar">Pengeluaran</button><button type="button" data-j="masuk">Pendapatan</button><button type="button" data-j="pindah">Pindah dana</button></div>
+    <label for="jenis" hidden>Jenis</label>
+    <select id="jenis" hidden><option value="keluar">Pengeluaran</option><option value="masuk">Pendapatan</option><option value="pindah">Pindah dana (tarik tunai, setor, top up)</option></select>
     <label for="tanggal">Tanggal</label><input id="tanggal" type="date" required>
     <label for="akun" id="lAkun">Akun</label><select id="akun" required></select>
     <div id="bPindah"><label for="tujuan">Ke akun</label><select id="tujuan"></select>
@@ -757,14 +771,19 @@ function gambarLaporan() {
   gambarKategori();
 }
 
+let tabTerakhir = 'ringkasan';
 function buka(tab) {
-  for (const s of document.querySelectorAll('main section')) s.hidden = s.id !== tab;
-  for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false');
+  if (tab === 'catat') $('catat').hidden = false; // lembar menumpuk di atas halaman terakhir
+  else {
+    tabTerakhir = tab;
+    for (const s of document.querySelectorAll('main section')) s.hidden = s.id !== tab;
+    for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false');
+  }
   aturPilihBulan();
 }
 const panelAktif = { lap: 'lap-banding', atur: 'atur-akun' };
 function aturPilihBulan() {
-  const tab = document.querySelector('main section:not([hidden])')?.id;
+  const tab = document.querySelector('main section:not([hidden]):not(#catat)')?.id;
   $('pilihBulan').hidden = !(tab === 'ringkasan' || tab === 'riwayat' || (tab === 'laporan' && panelAktif.lap !== 'lap-setahun'));
 }
 function pilihPanel(grup, id) {
@@ -779,6 +798,7 @@ function aturJenis() {
   const p = $('jenis').value === 'pindah';
   $('bPindah').hidden = !p; $('bKategori').hidden = p;
   $('lAkun').textContent = p ? 'Dari akun' : 'Akun';
+  for (const b of $('segJenis').children) b.setAttribute('aria-pressed', b.dataset.j === $('jenis').value);
   isiKategoriForm();
 }
 let heroSudah = false, tagihanDibayar = null, idTagihan = null, idTarget = null, idAkun = null;
@@ -1084,6 +1104,12 @@ for (const id of ['grafikAnggaran', 'grafikPendapatan']) $(id).onclick = e => {
 $('grafikKategori').onclick = e => { const b = e.target.closest('[data-kategori]'); if (b) { saringKategori = b.dataset.kategori; $('saring').value = ''; $('cari').value = ''; gambar(); buka('riwayat'); } };
 $('chipKategori').onclick = () => { saringKategori = null; gambar(); };
 $('jenis').onchange = () => { $('kategori').value = ''; aturJenis(); };
+$('segJenis').onclick = e => { const j = e.target.dataset.j; if (j) { $('jenis').value = j; $('jenis').onchange(); } };
+const tutupLembar = () => { kosongkanTrx(); buka(tabTerakhir); };
+$('tutupTrx').onclick = tutupLembar;
+$('catat').onclick = e => { if (e.target === $('catat')) tutupLembar(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('catat').hidden) tutupLembar(); });
+$('fab').onclick = () => { kosongkanTrx(); $('jenis').value = 'keluar'; aturJenis(); buka('catat'); $('nominal').focus(); };
 $('chipCepat').onclick = e => { const k = e.target.dataset.cepat; if (k !== undefined) { $('kategori').value = k; isiKategoriForm(); } };
 $('kategori').oninput = isiKategoriForm;
 for (const id of ['nominal', 'biaya', 'saldoAwal', 'batas', 'tNominal', 'sTarget', 'sTerkumpul']) $(id).addEventListener('input', () => titikkan($(id)));
