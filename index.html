@@ -245,6 +245,7 @@ button.buka-baris:hover,button.buka-baris:active{transform:none;box-shadow:none}
     <button type="button" data-a="hapus" aria-label="Hapus angka"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H8l-6 7 6 7h13zM17 9l-6 6M11 9l6 6"/></svg></button>
   </div>
   <button type="button" class="sunyi" id="lupaPin">Lupa PIN? Masuk dengan email</button>
+  <button type="button" class="sunyi" id="batalGanti" hidden>Batal</button>
   <small class="kaki">Data terlindungi login akun dan PIN perangkat<br>Dibuat oleh Salman Alfarisi, S.Pd.</small>
 </form>
 
@@ -391,6 +392,7 @@ button.buka-baris:hover,button.buka-baris:active{transform:none;box-shadow:none}
       <label for="fileCadangan">Pulihkan dari file cadangan (.json)</label><input id="fileCadangan" type="file" accept=".json,application/json">
       <small>Data dengan ID sama ditimpa. Data lain tidak dihapus.</small></div>
     <div class="kartu sempit"><h2>Keamanan</h2><small>Kunci aplikasi, atau keluar dari perangkat ini.</small>
+  <button type="button" class="sunyi" id="gantiPin">Ganti PIN</button>
   <button type="button" class="sunyi" id="kunci">Kunci sekarang</button>
   <button type="button" class="sunyi hapus" id="keluarAkun">Keluar dari perangkat ini</button></div>
 </div>
@@ -1146,7 +1148,7 @@ $('csv').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 // PIN adalah kunci layar perangkat. Perlindungan data tetap login Firebase + Rules.
-let modePin = '', pinPertama = '', baruSandi = false, sibukPin = false;
+let modePin = '', pinPertama = '', baruSandi = false, sibukPin = false, gantiMode = false;
 const kunciPin = () => 'pin_' + auth.currentUser.uid;
 const bacaPin = () => JSON.parse(localStorage.getItem(kunciPin()) || 'null');
 async function acak(pin, garam) {
@@ -1158,8 +1160,9 @@ const pinLemah = p => /^(\d)\1{5}$/.test(p) || '01234567890'.includes(p) || '098
 function layarPin(mode, pesan = '') {
   modePin = mode; $('pin').value = ''; $('pesanPin').textContent = pesan; gambarPin();
   if (pesan) { const k = $('kotakPin'); k.classList.remove('getar'); void k.offsetWidth; k.classList.add('getar'); }
-  $('judulPin').textContent = { buka: 'Masukkan PIN', buat: 'Buat PIN baru', ulang: 'Ulangi PIN baru' }[mode];
-  $('lupaPin').hidden = mode !== 'buka';
+  $('judulPin').textContent = { buka: 'Masukkan PIN', lama: 'Masukkan PIN lama', buat: 'Buat PIN baru', ulang: 'Ulangi PIN baru' }[mode];
+  $('lupaPin').hidden = mode !== 'buka' && mode !== 'lama';
+  $('batalGanti').hidden = !gantiMode;
   $('fLogin').hidden = true; $('fPin').hidden = false; $('pin').focus();
 }
 async function lepasPerangkat() { localStorage.removeItem(kunciPin()); await auth.signOut(); location.reload(); }
@@ -1181,7 +1184,9 @@ async function periksaPin() {
       if (p !== pinPertama) return layarPin('buat', 'PIN tidak sama. Ulangi dari awal.');
       const garam = crypto.randomUUID();
       localStorage.setItem(kunciPin(), JSON.stringify({ garam, hash: await acak(p, garam), gagal: 0 }));
-      pinPertama = ''; $('pin').value = ''; return bukaAplikasi();
+      pinPertama = ''; $('pin').value = '';
+      if (gantiMode) { gantiMode = false; $('fPin').hidden = true; tampilApp(true); return kabari('PIN diganti.'); }
+      return bukaAplikasi();
     }
     const c = bacaPin();
     if (!c) return await lepasPerangkat();
@@ -1189,10 +1194,10 @@ async function periksaPin() {
     c.gagal++; localStorage.setItem(kunciPin(), JSON.stringify(c));
     if (await acak(p, c.garam) === c.hash) {
       c.gagal = 0; localStorage.setItem(kunciPin(), JSON.stringify(c));
-      $('pin').value = ''; return bukaAplikasi();
+      $('pin').value = ''; return gantiMode ? layarPin('buat') : bukaAplikasi();
     }
     if (c.gagal >= 5) { alert('PIN salah 5 kali. Masuk lagi dengan email dan kata sandi.'); return await lepasPerangkat(); }
-    layarPin('buka', `PIN salah. Sisa ${5 - c.gagal} kali percobaan.`);
+    layarPin(modePin, `PIN salah. Sisa ${5 - c.gagal} kali percobaan.`);
   } catch (e) { pesanGalat(e); } finally { sibukPin = false; $('fPin').classList.remove('sibuk'); }
 }
 $('fPin').onsubmit = e => { e.preventDefault(); periksaPin(); };
@@ -1213,6 +1218,9 @@ $('keypad').onclick = e => {
 $('fPin').onclick = e => { if (!e.target.closest('button')) $('pin').focus(); };
 $('lupaPin').onclick = () => { if (confirm('Keluar dari perangkat ini dan masuk lagi dengan email?')) lepasPerangkat(); };
 $('kunci').onclick = () => location.reload();
+const tampilApp = v => { $('app').hidden = $('judulApp').hidden = $('sapa').hidden = !v; };
+$('gantiPin').onclick = () => { gantiMode = true; tampilApp(false); layarPin('lama'); };
+$('batalGanti').onclick = () => { gantiMode = false; pinPertama = ''; $('fPin').hidden = true; tampilApp(true); };
 $('keluarAkun').onclick = () => { if (confirm('Keluar? Nanti perlu email dan kata sandi lagi.')) lepasPerangkat(); };
 // Kunci otomatis bila aplikasi ditinggal lebih dari 5 menit
 let ditinggal = 0;
